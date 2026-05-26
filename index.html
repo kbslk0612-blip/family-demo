@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>패밀리 — Demo Final</title>
+<style>
+/* ════ 토큰 ════ */
+:root {
+  --y:#FEE500;--yd:#E8D200;--yt:#FFFDE6;
+  --g:#1BC47D;--gt:#E6F9F1;--gd:#0A5C3E;
+  --o:#FF6F0F;--ot:#FFF0E6;
+  --r:#FF3B30;--rt:#FFF0EF;
+  --bg:#F5F5F5;--card:#FFFFFF;--inp:#F7F7F8;--bdr:#EBEBEB;
+  --t1:#1A1A1A;--t2:#6B6B6B;--th:#AAAAAA;
+  --sh:0 2px 10px rgba(0,0,0,0.07);
+  --shf:0 8px 28px rgba(0,0,0,0.13);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:#E8E8E8;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;min-height:100vh;padding:24px 16px 60px;}
+
+/* ════ 데모 헤더 ════ */
+.demo-header{text-align:center;margin-bottom:20px;}
+.demo-title{font-size:15px;font-weight:800;color:#1A1A1A;letter-spacing:-0.3px;margin-bottom:4px;}
+.demo-sub{font-size:11px;color:#888;letter-spacing:0.5px;}
+.screen-indicator{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
+.si-chip{height:22px;padding:0 10px;border-radius:999px;font-size:10px;font-weight:700;
+  background:#DEDEDE;color:#888;cursor:pointer;display:flex;align-items:center;transition:all .2s;}
+.si-chip.active{background:#1A1A1A;color:#fff;}
+
+/* ════ iPhone 프레임 ════ */
+.phone-wrap{position:relative;}
+.iphone{
+  width:375px;height:812px;
+  background:#1C1C1E;border-radius:54px;padding:4px;
+  box-shadow:var(--shf),0 0 0 1px #2E2E2E,0 32px 64px rgba(0,0,0,0.28);
+  position:relative;
+}
+.inn{
+  background:var(--bg);border-radius:51px;
+  width:100%;height:100%;
+  display:flex;flex-direction:column;overflow:hidden;position:relative;
+}
+
+/* Dynamic Island */
+.di{
+  width:120px;height:34px;background:#1C1C1E;
+  border-radius:20px;margin:12px auto 0;flex-shrink:0;position:relative;z-index:10;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.di-cam{width:10px;height:10px;background:#2A2A2A;border-radius:50%;}
+.di-dot{width:6px;height:6px;background:#1BC47D;border-radius:50%;box-shadow:0 0 6px rgba(27,196,125,0.6);}
+
+/* 상태바 */
+.stb{display:flex;justify-content:space-between;align-items:center;
+  padding:4px 28px 0;flex-shrink:0;}
+.stb-time{font-size:15px;font-weight:700;color:var(--t1);letter-spacing:-0.3px;}
+.stb-icons{display:flex;gap:6px;align-items:center;}
+.stb-icons svg{width:18px;height:18px;}
+
+/* ════ 화면 공통 ════ */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;
+  background:var(--bg);border-radius:51px;opacity:0;pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease;transform:translateX(30px);}
+.screen.active{opacity:1;pointer-events:all;transform:translateX(0);}
+.screen.exit{opacity:0;transform:translateX(-30px);}
+
+/* 앱바 */
+.ab{display:flex;align-items:center;justify-content:space-between;
+  padding:8px 20px;background:var(--card);border-bottom:0.5px solid var(--bdr);
+  flex-shrink:0;min-height:52px;}
+.abt{font-size:17px;font-weight:700;color:var(--t1);}
+.logo{font-size:17px;font-weight:800;color:var(--t1);display:flex;align-items:center;gap:5px;}
+.logo-dot{width:8px;height:8px;background:var(--y);border-radius:50%;}
+.ab-icon{width:36px;height:36px;background:var(--inp);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;
+  font-size:16px;transition:background .15s;}
+.ab-icon:hover{background:var(--bdr);}
+.ab-back{background:none;border:none;cursor:pointer;padding:4px;font-size:22px;
+  color:var(--t2);line-height:1;display:flex;align-items:center;}
+
+/* 스텝 바 */
+.si-bar{display:flex;justify-content:center;gap:6px;padding:10px 0 12px;
+  background:var(--card);border-bottom:0.5px solid var(--bdr);flex-shrink:0;}
+.si{width:6px;height:6px;border-radius:999px;background:var(--bdr);}
+.si.on{background:var(--y);width:20px;border-radius:3px;}
+
+/* 스크롤 */
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;}
+.scr::-webkit-scrollbar{display:none;}
+.body{padding:16px;display:flex;flex-direction:column;gap:12px;}
+
+/* 카드 */
+.cd{background:var(--card);border-radius:16px;padding:18px;box-shadow:var(--sh);}
+.sec{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--th);margin-bottom:10px;}
+
+/* 칩 */
+.chip{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 12px;
+  border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;}
+.cy{background:var(--y);color:var(--t1);}
+.cg{background:var(--gt);color:var(--gd);}
+.co{background:var(--ot);color:#7A3500;}
+.cgr{background:#F1EFE8;color:#5F5E5A;}
+
+/* 가드레일 배너 */
+.gr{border-radius:12px;padding:12px 14px;display:flex;align-items:flex-start;gap:10px;}
+.gr-warn{background:#FFF8E1;border:1.5px solid #FFD54F;}
+.gr-err{background:var(--rt);border:1.5px solid var(--r);}
+.gr-ok{background:var(--gt);border:1.5px solid var(--g);}
+.gr-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.gr-txt{font-size:13px;line-height:1.5;font-weight:600;}
+.gr-warn .gr-txt{color:#7A4F00;}
+.gr-err .gr-txt{color:#C62828;}
+.gr-ok .gr-txt{color:var(--gd);}
+
+/* 버튼 */
+.btn{width:100%;height:54px;border:none;border-radius:14px;font-size:16px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  letter-spacing:-0.3px;font-family:inherit;transition:all .15s;position:relative;}
+.by{background:var(--y);color:var(--t1);box-shadow:0 4px 14px rgba(254,229,0,0.4);}
+.by:hover{background:var(--yd);transform:translateY(-1px);}
+.by:active{transform:translateY(0);}
+.by:disabled{opacity:0.38;cursor:not-allowed;box-shadow:none;transform:none;}
+.bgh{height:48px;background:var(--card);border:1.5px solid var(--bdr);color:var(--t2);}
+.bgh:hover{background:var(--inp);}
+.bdr2{height:54px;background:var(--r);color:#fff;box-shadow:0 4px 14px rgba(255,59,48,0.3);}
+.blnk{background:none;border:none;font-size:14px;font-weight:500;color:var(--th);
+  cursor:pointer;text-align:center;width:100%;font-family:inherit;padding:6px 0;}
+
+/* 힌트 텍스트 (H6: disabled 이유 표시) */
+.hint{font-size:12px;color:var(--th);text-align:center;margin-top:4px;font-weight:500;}
+.hint.warn{color:var(--o);font-weight:700;}
+.hint.err{color:var(--r);font-weight:700;}
+
+/* 하단 바 */
+.btm{background:var(--card);border-top:0.5px solid var(--bdr);
+  padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:9px;flex-shrink:0;}
+
+/* 탭바 */
+.tbr{display:flex;border-top:0.5px solid var(--bdr);background:var(--card);
+  flex-shrink:0;padding:10px 0 calc(14px + env(safe-area-inset-bottom));}
+.ti{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative;}
+.tl{font-size:10px;font-weight:600;color:var(--th);}
+.ti.on .tl{color:var(--t1);}
+.ti.on::after{content:'';position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);
+  width:16px;height:3px;background:var(--y);border-radius:2px;}
+.ndot{position:absolute;top:0;right:6px;width:7px;height:7px;background:var(--r);
+  border-radius:50%;border:1.5px solid var(--card);}
+
+/* ════ 미션 리스트 아이템 ════ */
+.mi{display:flex;align-items:center;gap:12px;min-height:72px;background:var(--card);
+  border-radius:14px;box-shadow:var(--sh);padding:0 16px;position:relative;overflow:hidden;
+  cursor:pointer;transition:transform .15s,box-shadow .15s;border:2px solid transparent;}
+.mi:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,0,0,0.1);}
+.mi.sel{background:var(--yt);border-color:var(--y);}
+.mi.sel::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--y);}
+.mic{width:46px;height:46px;background:var(--inp);border-radius:13px;
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.mi.sel .mic{background:rgba(254,229,0,0.28);}
+.mtt{font-size:15px;font-weight:600;color:var(--t1);margin-bottom:3px;}
+.mts{font-size:12px;color:var(--t2);}
+.cc{width:22px;height:22px;border-radius:50%;border:2px solid var(--bdr);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;}
+.mi.sel .cc{background:var(--y);border-color:var(--y);}
+
+/* ════ 슬라이더 ════ */
+.amt-display{text-align:center;padding:8px 0 4px;}
+.amt-big{font-size:42px;font-weight:700;color:var(--t1);letter-spacing:-2px;line-height:1;}
+.amt-unit{font-size:18px;font-weight:600;color:var(--t1);}
+.slider-wrap{padding:4px 0;}
+.range-input{-webkit-appearance:none;appearance:none;width:100%;height:6px;
+  background:linear-gradient(to right,var(--y) 55%,var(--bdr) 55%);
+  border-radius:999px;outline:none;cursor:pointer;}
+.range-input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+  width:24px;height:24px;background:var(--card);border:3px solid var(--y);
+  border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,0.18);cursor:grab;}
+.range-input::-webkit-slider-thumb:active{cursor:grabbing;}
+.range-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--th);font-weight:500;margin-top:6px;}
+
+/* ════ 카톡 프리뷰 ════ */
+.talk-preview{background:var(--inp);border-radius:12px;padding:14px;border:1.5px solid var(--bdr);}
+.talk-ptag{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--th);
+  display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+.talk-bar{width:3px;height:13px;background:var(--y);border-radius:2px;}
+.talk-header{display:flex;align-items:center;gap:9px;margin-bottom:10px;}
+.talk-avatar{width:32px;height:32px;border-radius:50%;background:var(--y);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--t1);flex-shrink:0;}
+.talk-name{font-size:13px;font-weight:700;color:var(--t1);}
+.talk-channel{font-size:11px;color:var(--th);}
+.talk-bubble{background:var(--y);border-radius:4px 14px 14px 14px;
+  padding:11px 14px;font-size:13px;line-height:1.7;color:var(--t1);font-weight:500;}
+.talk-time{font-size:10px;color:var(--th);text-align:right;margin-top:6px;}
+
+/* ════ 확인 바텀시트 (H3+H5) ════ */
+.sheet-overlay{
+  position:absolute;inset:0;background:rgba(0,0,0,0.55);z-index:50;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  border-radius:51px;overflow:hidden;opacity:0;pointer-events:none;
+  transition:opacity .25s ease;
+}
+.sheet-overlay.open{opacity:1;pointer-events:all;}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;padding:0 0 20px;
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);}
+.sheet-overlay.open .sheet{transform:translateY(0);}
+.sheet-handle{width:40px;height:4px;background:var(--bdr);border-radius:2px;margin:12px auto 18px;}
+.sheet-title{font-size:18px;font-weight:800;color:var(--t1);text-align:center;margin-bottom:6px;padding:0 20px;}
+.sheet-desc{font-size:13px;color:var(--t2);text-align:center;line-height:1.6;margin-bottom:18px;padding:0 20px;}
+.sheet-summary{margin:0 20px 18px;background:var(--bg);border-radius:14px;padding:14px 16px;}
+.ss-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--bdr);}
+.ss-row:last-child{border:none;}
+.ss-k{font-size:13px;color:var(--t2);}
+.ss-v{font-size:14px;font-weight:700;color:var(--t1);}
+.ss-v.amt{font-size:18px;color:var(--t1);}
+.sheet-actions{padding:0 20px;display:flex;flex-direction:column;gap:10px;}
+
+/* ════ Undo 토스트 (H3) ════ */
+.undo-toast{
+  position:absolute;bottom:90px;left:16px;right:16px;z-index:80;
+  background:#1A1A1A;border-radius:14px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s ease,transform .3s ease;
+  transform:translateY(16px);
+}
+.undo-toast.show{opacity:1;pointer-events:all;transform:translateY(0);}
+.undo-timer-svg{flex-shrink:0;}
+.undo-text{flex:1;}
+.undo-msg{font-size:13px;font-weight:700;color:#fff;}
+.undo-sub{font-size:11px;color:rgba(255,255,255,0.5);margin-top:2px;}
+.undo-btn{background:var(--y);border:none;border-radius:9px;padding:7px 14px;
+  font-size:13px;font-weight:800;color:var(--t1);cursor:pointer;white-space:nowrap;font-family:inherit;
+  flex-shrink:0;transition:background .15s;}
+.undo-btn:hover{background:var(--yd);}
+
+/* ════ 진행 단계 ════ */
+.stage-row{display:flex;align-items:center;}
+.stage-item{display:flex;flex-direction:column;align-items:center;flex:1;gap:3px;}
+.stage-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;flex-shrink:0;}
+.sd-done{background:var(--y);color:var(--t1);}
+.sd-active{background:var(--g);color:#fff;}
+.sd-wait{background:var(--bdr);color:var(--th);}
+.stage-line{width:100%;height:2px;margin-top:-12px;}
+.sl-done{background:var(--y);}
+.sl-wait{background:var(--bdr);}
+.stage-lbl{font-size:10px;font-weight:600;color:var(--th);text-align:center;line-height:1.3;}
+.stage-lbl.done{color:var(--t1);}
+.stage-lbl.active{color:var(--g);}
+
+/* ════ 타임라인 ════ */
+.tl-card{background:var(--card);border-radius:0 16px 16px 0;border-left:4px solid var(--y);box-shadow:var(--sh);padding:14px;}
+.tl-list{display:flex;flex-direction:column;gap:6px;}
+.tl-item{display:flex;align-items:center;gap:8px;}
+.tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.tl-done{background:var(--y);}
+.tl-live{background:var(--g);box-shadow:0 0 0 3px rgba(27,196,125,0.2);}
+.tl-wait{background:var(--bdr);}
+.tl-txt{font-size:12px;color:var(--t2);font-weight:500;}
+.tl-txt.live{color:var(--g);font-weight:700;}
+.tl-txt.done{color:var(--t1);}
+.tl-badge{margin-left:auto;font-size:10px;font-weight:700;color:#7A3500;background:var(--ot);padding:2px 8px;border-radius:999px;}
+
+/* ════ 사진 자리 ════ */
+.photo-placeholder{width:100%;aspect-ratio:4/3;border-radius:16px;
+  background:linear-gradient(160deg,#C8C8C8,#A0A0A0);position:relative;overflow:hidden;
+  display:flex;align-items:flex-end;}
+.photo-grad{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,0.65) 100%);}
+.photo-content{position:relative;z-index:2;padding:12px 16px;width:100%;}
+.photo-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);opacity:.2;z-index:1;font-size:48px;}
+.photo-cap{font-size:13px;font-weight:600;color:#fff;margin-bottom:2px;}
+.photo-sub{font-size:11px;color:rgba(255,255,255,0.65);}
+
+/* ════ 보상금 배너 ════ */
+.reward-banner{background:linear-gradient(135deg,var(--yt),#FFF9C0);
+  border:1.5px solid var(--y);border-radius:16px;padding:16px;
+  display:flex;justify-content:space-between;align-items:center;}
+.rew-label{font-size:12px;font-weight:600;color:var(--t2);margin-bottom:4px;}
+.rew-amount{font-size:28px;font-weight:700;color:var(--t1);letter-spacing:-0.8px;}
+.rew-icon{width:40px;height:40px;background:var(--y);border-radius:13px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;}
+
+/* ════ 감사 메시지 ════ */
+.textarea{width:100%;min-height:76px;background:var(--inp);border:1.5px solid var(--bdr);
+  border-radius:13px;padding:13px 15px;font-size:15px;font-family:inherit;
+  color:var(--t1);resize:none;outline:none;line-height:1.6;transition:border-color .15s;}
+.textarea:focus{border-color:var(--y);}
+.char-row{display:flex;justify-content:flex-end;margin-top:5px;}
+.char-count{font-size:11px;font-weight:600;color:var(--th);}
+.char-count.near{color:var(--o);}
+.char-count.full{color:var(--r);}
+.quick-row{display:flex;gap:8px;flex-wrap:wrap;}
+.qb{background:var(--inp);border:1.5px solid var(--bdr);border-radius:999px;
+  padding:6px 14px;font-size:12px;font-weight:600;color:var(--t2);cursor:pointer;
+  font-family:inherit;transition:all .15s;}
+.qb:hover{background:var(--y);border-color:var(--y);color:var(--t1);}
+
+/* ════ 완료 애니메이션 ════ */
+@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.check-svg{animation:pop .45s ease forwards;}
+.check-path{stroke-dasharray:36;stroke-dashoffset:36;animation:draw .4s .35s ease forwards;}
+
+/* ════ H7 빠른 재전송 칩 ════ */
+.quick-send-row{display:flex;gap:8px;flex-wrap:wrap;}
+.quick-send-chip{background:var(--card);border:1.5px solid var(--bdr);border-radius:12px;
+  padding:10px 14px;font-size:13px;font-weight:600;color:var(--t1);cursor:pointer;
+  font-family:inherit;transition:all .15s;display:flex;align-items:center;gap:6px;flex:1;
+  box-shadow:var(--sh);}
+.quick-send-chip:hover{border-color:var(--y);background:var(--yt);}
+.qsc-emoji{font-size:18px;}
+
+/* ════ H9 에러 복구 카드 ════ */
+.err-card{background:var(--rt);border:1.5px solid var(--r);border-radius:14px;padding:16px;}
+.err-title{font-size:14px;font-weight:700;color:#C62828;margin-bottom:4px;}
+.err-desc{font-size:12px;color:#C62828;line-height:1.5;margin-bottom:12px;}
+.err-retry{background:var(--r);color:#fff;border:none;border-radius:10px;padding:10px 18px;
+  font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;
+  transition:background .15s;}
+.err-retry:hover{background:#E0342A;}
+
+/* ════ H10 온보딩 툴팁 ════ */
+.tooltip-overlay{
+  position:absolute;inset:0;z-index:60;background:rgba(0,0,0,0.6);
+  display:flex;align-items:flex-end;border-radius:51px;overflow:hidden;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.tooltip-overlay.show{opacity:1;pointer-events:all;}
+.tooltip-box{background:var(--card);border-radius:24px 24px 0 0;padding:24px 24px 32px;width:100%;}
+.tooltip-title{font-size:18px;font-weight:800;color:var(--t1);margin-bottom:10px;}
+.tooltip-item{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;}
+.tooltip-icon{width:36px;height:36px;border-radius:10px;background:var(--yt);
+  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.tooltip-text{font-size:13px;color:var(--t2);line-height:1.6;}
+.tooltip-text strong{color:var(--t1);font-weight:700;}
+
+/* ════ 통계 카드 ════ */
+.stat-grid{display:flex;gap:10px;}
+.stat-card{flex:1;background:var(--card);border-radius:14px;padding:14px;box-shadow:var(--sh);}
+.stat-lbl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--th);margin-bottom:4px;}
+.stat-val{font-size:24px;font-weight:700;color:var(--t1);letter-spacing:-0.5px;line-height:1.1;}
+.stat-sub{font-size:11px;font-weight:700;margin-top:4px;}
+
+/* ════ 로딩 스피너 (H1) ════ */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:20px;height:20px;border:3px solid rgba(26,26,26,0.2);
+  border-top-color:var(--t1);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+.spinner-white{border-color:rgba(255,255,255,0.2);border-top-color:#fff;}
+
+/* ════ 전송 진행 (H1+H5) ════ */
+.send-progress{background:var(--gt);border-radius:12px;padding:12px 14px;
+  display:flex;align-items:center;gap:10px;}
+.send-txt{font-size:13px;font-weight:700;color:var(--gd);}
+.progress-bar{background:#C8F2E2;border-radius:999px;height:5px;overflow:hidden;margin-top:6px;}
+.progress-fill{height:100%;background:var(--g);border-radius:999px;
+  animation:progress 1.8s ease forwards;}
+@keyframes progress{from{width:0%}to{width:85%}}
+
+/* ════ AHA 헤더 ════ */
+.aha-header{background:var(--y);padding:6px 0;text-align:center;font-size:10px;font-weight:800;
+  color:var(--t1);letter-spacing:2.5px;text-transform:uppercase;flex-shrink:0;}
+
+/* ════ 구분선 ════ */
+.divider{height:0.5px;background:var(--bdr);margin:2px 0;}
+
+/* ════ 스켈레톤 (H1) ════ */
+@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+.skel{background:linear-gradient(90deg,#EBEBEB 25%,#F5F5F5 50%,#EBEBEB 75%);
+  background-size:800px 100%;animation:shimmer 1.6s infinite linear;border-radius:10px;}
+
+/* 영수증 행 */
+.receipt-row{display:flex;justify-content:space-between;align-items:center;
+  padding:7px 0;border-bottom:0.5px solid #F0F0F0;}
+.receipt-row:last-child{border:none;}
+.rk{font-size:13px;color:var(--t2);}
+.rv{font-size:14px;font-weight:700;color:var(--t1);}
+.rl{font-size:13px;color:#185FA5;font-weight:600;cursor:pointer;}
+
+/* 루프 완성 카드 */
+.loop-card{background:linear-gradient(135deg,var(--yt),#FFF9C0);
+  border:1.5px solid var(--y);border-radius:16px;padding:18px;
+  display:flex;justify-content:space-between;align-items:center;
+  box-shadow:0 4px 16px rgba(254,229,0,0.18);}
+</style>
+</head>
+<body>
+
+<!-- 데모 헤더 -->
+<div class="demo-header">
+  <div class="demo-title">패밀리 (Family) — Interactive Demo</div>
+  <div class="demo-sub">Nielsen H1·H2·H3·H4·H5·H6·H7·H8·H9·H10 전체 적용 · 네트워크 없음</div>
+  <div class="screen-indicator">
+    <div class="si-chip active" onclick="goTo(0)">홈</div>
+    <div class="si-chip" onclick="goTo(1)">활동 선택</div>
+    <div class="si-chip" onclick="goTo(2)">용돈 설정</div>
+    <div class="si-chip" onclick="goTo(3)">전송 완료</div>
+    <div class="si-chip" onclick="goTo(4)">인증 도착</div>
+    <div class="si-chip" onclick="goTo(5)">감사 인사</div>
+    <div class="si-chip" onclick="goTo(6)">루프 완성</div>
+  </div>
+</div>
+
+<!-- iPhone 프레임 -->
+<div class="phone-wrap">
+<div class="iphone">
+<div class="inn">
+
+<!-- 상단 고정 (Dynamic Island + 상태바) -->
+<div class="di"><div class="di-cam"></div><div class="di-dot"></div></div>
+<div class="stb">
+  <span class="stb-time">9:41</span>
+  <div class="stb-icons">
+    <svg viewBox="0 0 18 12" fill="none" stroke="#1A1A1A" stroke-width="1.5"><rect x="1" y="1" width="14" height="10" rx="2"/><path d="M16 4v4a2 2 0 000-4z" fill="#1A1A1A" stroke="none"/><rect x="2.5" y="2.5" width="10" height="7" rx="1.2" fill="#1A1A1A" stroke="none"/></svg>
+    <svg viewBox="0 0 18 18" fill="none" stroke="#1A1A1A" stroke-width="1.5"><path d="M1 9c2-3.5 4.5-5.5 8-5.5s6 2 8 5.5"/><path d="M4 12c1.2-2 2.8-3 5-3s3.8 1 5 3"/><circle cx="9" cy="15.5" r="1.5" fill="#1A1A1A" stroke="none"/></svg>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SCREEN 0 — 홈
+════════════════════════════════════ -->
+<div class="screen active" id="screen-0">
+  <div class="ab">
+    <div class="logo"><div class="logo-dot"></div>패밀리</div>
+    <button class="ab-icon" onclick="showTooltip()">❓</button>
+  </div>
+  <div class="scr"><div class="body">
+
+    <!-- H5 Pre-flight 가드레일: 홈에서 잔액 충분 확인 -->
+    <div class="gr gr-ok">
+      <div class="gr-icon">✓</div>
+      <div class="gr-txt">용돈 잔액 충분해요 (60,000원). 언제든지 활동 부탁드릴 수 있어요.</div>
+    </div>
+
+    <!-- 진행 중 미션 타임라인 -->
+    <div class="tl-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div>
+          <div class="sec" style="margin-bottom:3px;">진행 중 활동</div>
+          <div style="font-size:14px;font-weight:700;color:var(--t1);">동네 한 바퀴</div>
+        </div>
+        <span class="chip co">D-2 남음</span>
+      </div>
+      <div class="tl-list">
+        <div class="tl-item"><div class="tl-dot tl-done"></div><span class="tl-txt done">활동 부탁드렸어요</span><span style="margin-left:auto;font-size:10px;color:var(--th);">오전 9:41</span></div>
+        <div class="tl-item"><div class="tl-dot tl-live"></div><span class="tl-txt live">아직 못 보셨어요</span><span class="tl-badge">미확인</span></div>
+        <div class="tl-item"><div class="tl-dot tl-wait"></div><span class="tl-txt">사진 기다리는 중</span></div>
+        <div class="tl-item"><div class="tl-dot tl-wait"></div><span class="tl-txt">용돈 드리기</span></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-lbl">이번 달 대화</div><div class="stat-val">8회</div><div class="stat-sub" style="color:var(--g);">↑ +5</div></div>
+      <div class="stat-card"><div class="stat-lbl">용돈 잔액</div><div class="stat-val" style="font-size:19px;">60,000원</div><div class="stat-sub" style="color:var(--th);">남음</div></div>
+    </div>
+
+    <!-- H7 Flexibility: 최근 활동 빠른 재전송 -->
+    <div>
+      <div class="sec">빠른 재전송</div>
+      <div class="quick-send-row">
+        <button class="quick-send-chip" onclick="goTo(2)"><span class="qsc-emoji">🚶</span><div style="flex:1;text-align:left;"><div style="font-size:13px;font-weight:700;color:var(--t1);">동네 한 바퀴</div><div style="font-size:11px;color:var(--t2);">50,000원 · 저번에 보낸 것</div></div><span style="font-size:18px;">→</span></button>
+      </div>
+    </div>
+
+  </div></div>
+  <div class="btm">
+    <button class="btn by" onclick="goTo(1)">+ 오늘 활동 부탁하기</button>
+  </div>
+  <div class="tbr">
+    <div class="ti on"><span style="font-size:22px;">⌂</span><span class="tl">홈</span></div>
+    <div class="ti" onclick="goTo(1)"><div style="position:relative;"><span style="font-size:22px;color:var(--th);">◷</span><span class="ndot"></span></div><span class="tl">활동</span></div>
+    <div class="ti" onclick="goTo(4)"><span style="font-size:22px;color:var(--th);">💬</span><span class="tl">대화</span></div>
+    <div class="ti"><span style="font-size:22px;color:var(--th);">○</span><span class="tl">더보기</span></div>
+  </div>
+
+  <!-- H10 온보딩 툴팁 -->
+  <div class="tooltip-overlay" id="tooltip-overlay" onclick="hideTooltip()">
+    <div class="tooltip-box" onclick="event.stopPropagation()">
+      <div class="tooltip-title">패밀리가 처음이세요? 👋</div>
+      <div class="tooltip-item">
+        <div class="tooltip-icon">💰</div>
+        <div class="tooltip-text"><strong>용돈 예치</strong> — 부탁할 활동에 용돈을 걸어요. 어머니가 활동하시면 자동으로 전달돼요.</div>
+      </div>
+      <div class="tooltip-item">
+        <div class="tooltip-icon">📱</div>
+        <div class="tooltip-text"><strong>앱 설치 불필요</strong> — 어머니는 카카오톡만으로 참여하세요. 따로 설치할 게 없어요.</div>
+      </div>
+      <div class="tooltip-item">
+        <div class="tooltip-icon">⏱</div>
+        <div class="tooltip-text"><strong>72시간 기한</strong> — 활동 부탁 후 72시간 안에 어머니가 사진을 보내시면 용돈이 전달돼요. 기한 내 못 하시면 용돈은 돌아와요.</div>
+      </div>
+      <button class="btn by" style="margin-top:8px;" onclick="hideTooltip()">알겠어요!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SCREEN 1 — 활동 선택
+════════════════════════════════════ -->
+<div class="screen" id="screen-1">
+  <div class="ab">
+    <button class="ab-back" onclick="goTo(0)">‹</button>
+    <span class="abt">활동 고르기</span>
+    <div style="width:36px;"></div>
+  </div>
+  <div class="si-bar"><div class="si on"></div><div class="si"></div><div class="si"></div></div>
+  <div class="scr"><div class="body">
+    <div class="sec">어머니께 어떤 활동을 부탁할까요?</div>
+    <div id="mission-list" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="mi" data-mission="동네 한 바퀴" data-emoji="🚶" onclick="selectMission(this)">
+        <div class="mic">🚶</div>
+        <div style="flex:1;"><div class="mtt">동네 한 바퀴</div><div class="mts">풍경 사진으로 확인</div></div>
+        <div class="cc"></div>
+      </div>
+      <div class="mi" data-mission="가벼운 스트레칭" data-emoji="🧘" onclick="selectMission(this)">
+        <div class="mic">🧘</div>
+        <div style="flex:1;"><div class="mtt">가벼운 스트레칭</div><div class="mts">영상 따라하기</div></div>
+        <div class="cc"></div>
+      </div>
+      <!-- 스쿼트 30개 추가 (시장 다녀오기 제외) -->
+      <div class="mi" data-mission="스쿼트 30개" data-emoji="🏋️" onclick="selectMission(this)">
+        <div class="mic">🏋️</div>
+        <div style="flex:1;"><div class="mtt">스쿼트 30개</div><div class="mts">운동 사진으로 확인</div></div>
+        <div class="cc"></div>
+      </div>
+      <div class="mi" data-mission="계단 오르기" data-emoji="🏃" onclick="selectMission(this)">
+        <div class="mic">🏃</div>
+        <div style="flex:1;"><div class="mtt">계단 오르기</div><div class="mts">계단 사진으로 확인</div></div>
+        <div class="cc"></div>
+      </div>
+    </div>
+  </div></div>
+  <div class="btm">
+    <!-- H5 Constraint + H6 Recognition: 미선택 시 disabled + 이유 표시 -->
+    <button class="btn by" id="mission-cta" disabled onclick="goTo(2)">이 활동으로 부탁하기</button>
+    <p class="hint" id="mission-hint">활동을 먼저 골라주세요</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SCREEN 2 — 용돈 설정
+════════════════════════════════════ -->
+<div class="screen" id="screen-2">
+  <div class="ab">
+    <button class="ab-back" onclick="goTo(1)">‹</button>
+    <span class="abt">용돈 정하기</span>
+    <div style="width:36px;"></div>
+  </div>
+  <div class="si-bar"><div class="si"></div><div class="si on"></div><div class="si"></div></div>
+  <div class="scr"><div class="body">
+
+    <div class="cd">
+      <div class="sec">어머니가 활동하시면 드릴 용돈</div>
+      <!-- H5 Smart Default: 50,000원 기본값 설정 -->
+      <div class="amt-display">
+        <span class="amt-big" id="amt-display">50,000</span>
+        <span class="amt-unit">원</span>
+      </div>
+      <div class="slider-wrap">
+        <!-- H5 Constraint: 1,000원~100,000원 범위 물리적 제한 -->
+        <input type="range" class="range-input" id="amount-slider"
+          min="1000" max="100000" step="1000" value="50000"
+          oninput="updateAmount(this.value)">
+        <div class="range-labels"><span>1,000원</span><span>100,000원</span></div>
+      </div>
+    </div>
+
+    <div class="talk-preview">
+      <div class="talk-ptag"><div class="talk-bar"></div>어머니 카톡에 이렇게 보여요</div>
+      <div class="talk-header">
+        <div class="talk-avatar">패</div>
+        <div><div class="talk-name">패밀리</div><div class="talk-channel">카카오채널</div></div>
+      </div>
+      <div class="talk-bubble" id="talk-bubble-text">어머니, 오늘 동네 한 바퀴 돌고 좋아하시는 풍경 사진 한 장만 보내주세요 😊 작은 용돈도 준비했어요.</div>
+      <div class="talk-time">자동 작성 · 수정 안 돼요</div>
+    </div>
+
+    <div style="display:flex;align-items:flex-start;gap:8px;background:var(--inp);border-radius:12px;padding:12px 14px;">
+      <span style="font-size:14px;flex-shrink:0;">🔒</span>
+      <span style="font-size:12px;color:var(--th);line-height:1.5;">잔소리 대신 따뜻하게 전달돼요. 패밀리가 자동으로 써드려요.</span>
+    </div>
+
+  </div></div>
+  <div class="btm">
+    <button class="btn by" onclick="openSheet()">어머니께 보내기</button>
+  </div>
+
+  <!-- H3+H5 Confirmation 바텀시트
+       Airbnb 패턴: 비가역 전 전체 요약
+       카카오톡 패턴: 위험 = 강조색, 취소 = 회색
+       토스 패턴: 결과를 구체적으로 명시 -->
+  <div class="sheet-overlay" id="confirm-sheet">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">이대로 보낼까요?</div>
+      <div class="sheet-desc" id="sheet-desc">전송하면 예치금에서 50,000원이 빠져나가요.<br>어머니가 활동하시면 자동으로 전달돼요.</div>
+      <div class="sheet-summary">
+        <div class="ss-row"><span class="ss-k">활동</span><span class="ss-v" id="sheet-mission">🚶 동네 한 바퀴</span></div>
+        <div class="ss-row"><span class="ss-k">드릴 용돈</span><span class="ss-v amt" id="sheet-amount">50,000원</span></div>
+        <div class="ss-row"><span class="ss-k">받는 분</span><span class="ss-v">어머니 (카카오채널)</span></div>
+        <div class="ss-row"><span class="ss-k">인증 기한</span><span class="ss-v">72시간</span></div>
+      </div>
+      <div class="sheet-actions">
+        <!-- H1+H5 전송 중 상태: 클릭 시 스피너 + disabled -->
+        <button class="btn by" id="confirm-send-btn" onclick="startSending()">어머니께 보내기</button>
+        <button class="btn bgh" onclick="closeSheet()">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- H1 전송 중 오버레이 -->
+  <div class="sheet-overlay" id="sending-overlay">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">보내는 중이에요</div>
+      <div class="send-progress" style="margin:0 20px 20px;">
+        <div class="spinner"></div>
+        <div><div class="send-txt">어머니 카톡으로 보내는 중이에요</div>
+          <div class="progress-bar" style="width:100%;margin-top:8px;"><div class="progress-fill"></div></div>
+          <div style="font-size:11px;color:var(--gd);margin-top:4px;font-weight:600;">거의 다 됐어요…</div>
+        </div>
+      </div>
+      <!-- H5 Constraint: 전송 중 버튼 비활성화로 중복 전송 차단 -->
+      <div style="padding:0 20px 4px;"><button class="btn by" disabled>보내는 중...</button></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════
+  SCREEN 3 — 전송 완료
+════════════════════════════════════ -->
+<div class="screen" id="screen-3">
+  <div class="ab">
+    <div class="logo"><div class="logo-dot"></div>패밀리</div>
+    <div style="width:36px;"></div>
+  </div>
+  <div class="scr"><div class="body">
+
+    <!-- H1 즉각 완료 피드백 (토스 패턴) -->
+    <div style="background:#1A1A1A;border-radius:13px;padding:12px 16px;display:flex;align-items:center;gap:12px;">
+      <div style="width:28px;height:28px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0;">✓</div>
+      <div><div style="font-size:13px;font-weight:700;color:#fff;">어머니 카톡으로 보냈어요</div><div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:1px;">방금 전 · 전달 완료</div></div>
+    </div>
+
+    <!-- H8 Aesthetic: S4 정보 경쟁 해소 — 단계칩 제거, 토스트+영수증만 -->
+    <div class="cd">
+      <div class="sec">내용 확인</div>
+      <div class="receipt-row"><span class="rk">활동</span><span class="rv" id="complete-mission">🚶 동네 한 바퀴</span></div>
+      <div class="receipt-row"><span class="rk">드릴 용돈</span><span class="rv" id="complete-amount">50,000원</span></div>
+      <div class="receipt-row"><span class="rk">인증 기한</span><span class="rv"><span class="chip co" style="height:20px;font-size:11px;">72시간</span></span></div>
+      <div class="receipt-row"><span class="rk">전송 시각</span><span class="rl">내역 보기 →</span></div>
+    </div>
+
+    <div class="cd">
+      <div class="sec">지금 단계</div>
+      <div class="stage-row">
+        <div class="stage-item"><div class="stage-dot sd-done">✓</div><div class="stage-lbl done">보냄</div></div>
+        <div class="stage-line sl-done"></div>
+        <div class="stage-item"><div class="stage-dot sd-active">…</div><div class="stage-lbl active">안 보심</div></div>
+        <div class="stage-line sl-wait"></div>
+        <div class="stage-item"><div class="stage-dot sd-wait">3</div><div class="stage-lbl">사진<br>기다림</div></div>
+        <div class="stage-line sl-wait"></div>
+        <div class="stage-item"><div class="stage-dot sd-wait">4</div><div class="stage-lbl">용돈<br>드리기</div></div>
+      </div>
+    </div>
+
+  </div></div>
+
+  <!-- H3 Undo 토스트 (Gmail 패턴: 8초 카운트다운) -->
+  <div class="undo-toast" id="undo-toast">
+    <svg class="undo-timer-svg" width="36" height="36" viewBox="0 0 36 36">
+      <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="3"/>
+      <circle cx="18" cy="18" r="14" fill="none" stroke="var(--y)" stroke-width="3"
+        stroke-dasharray="87.96" id="undo-timer-circle"
+        stroke-linecap="round" transform="rotate(-90 18 18)"/>
+      <text x="18" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="white" id="undo-countdown">8</text>
+    </svg>
+    <div class="undo-text">
+      <div class="undo-msg">방금 보낸 활동 부탁</div>
+      <div class="undo-sub" id="undo-sub-text">8초 안에 취소할 수 있어요</div>
+    </div>
+    <button class="undo-btn" onclick="undoSend()">취소하기</button>
+  </div>
+
+  <div class="btm">
+    <button class="btn bgh" style="height:46px;font-size:14px;" onclick="goTo(5)">감사 인사 미리 남겨두기</button>
+    <button class="blnk" onclick="goTo(0)">홈으로 돌아가기</button>
+  </div>
+  <div class="tbr">
+    <div class="ti" onclick="goTo(0)"><span style="font-size:22px;color:var(--th);">⌂</span><span class="tl">홈</span></div>
+    <div class="ti on"><span style="font-size:22px;">◷</span><span class="tl">활동</span></div>
+    <div class="ti" onclick="goTo(4)"><span style="font-size:22px;color:var(--th);">💬</span><span class="tl">대화</span></div>
+    <div class="ti"><span style="font-size:22px;color:var(--th);">○</span><span class="tl">더보기</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SCREEN 4 — 인증 도착 (AHA MOMENT)
+════════════════════════════════════ -->
+<div class="screen" id="screen-4">
+  <div class="aha-header">★ AHA MOMENT</div>
+  <div class="ab" style="border:none;background:transparent;">
+    <button class="ab-back" onclick="goTo(0)">‹</button>
+    <span class="abt">어머니가 다녀오셨어요!</span>
+    <div style="width:36px;"></div>
+  </div>
+  <div class="scr"><div class="body" style="gap:12px;">
+
+    <div class="photo-placeholder">
+      <div class="photo-grad"></div>
+      <div class="photo-icon">📸</div>
+      <div class="photo-content">
+        <div class="photo-cap">어머니가 직접 찍어 보내셨어요</div>
+        <div class="photo-sub">방금 전 · 오전 9:38</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="chip cy">🚶 동네 한 바퀴</span>
+      <span class="chip cg">활동 완료!</span>
+    </div>
+
+    <div class="reward-banner">
+      <div><div class="rew-label">약속한 용돈 드렸어요</div><div class="rew-amount">50,000원</div></div>
+      <div class="rew-icon">🪙</div>
+    </div>
+
+  </div></div>
+  <div class="btm">
+    <button class="btn by" onclick="goTo(5)">💛 감사 인사 보내기</button>
+    <button class="blnk" onclick="goTo(0)">나중에 보내기</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SCREEN 5 — 감사 인사
+════════════════════════════════════ -->
+<div class="screen" id="screen-5">
+  <div class="ab">
+    <button class="ab-back" onclick="goTo(4)">‹</button>
+    <span class="abt">감사 인사</span>
+    <div style="width:36px;"></div>
+  </div>
+  <div class="scr"><div class="body">
+
+    <div class="sec">어머니께 짧은 한 마디 남겨요</div>
+
+    <!-- H5 Constraint + H6 Recognition: 200자 제한 + 실시간 카운터 -->
+    <div>
+      <textarea class="textarea" id="thanks-textarea" maxlength="200"
+        placeholder="어머니께 전하고 싶은 말을 써보세요"
+        oninput="updateCharCount(this)"></textarea>
+      <div class="char-row">
+        <span class="char-count" id="char-count">0 / 200자</span>
+      </div>
+    </div>
+
+    <div><div class="sec">바로 쓰기</div>
+      <div class="quick-row">
+        <button class="qb" onclick="setQuickMsg('고마워요 엄마 💛')">고마워요 엄마</button>
+        <button class="qb" onclick="setQuickMsg('역시 최고세요 💛 수고하셨어요!')">역시 최고세요</button>
+        <button class="qb" onclick="setQuickMsg('다음에도 부탁해요 😊')">다음에도 부탁해요</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button style="width:44px;height:44px;background:var(--inp);border:1.5px solid var(--bdr);
+        border-radius:50%;display:flex;align-items:center;justify-content:center;
+        cursor:pointer;font-size:20px;transition:all .15s;"
+        onmouseover="this.style.background=var(--ot)" onmouseout="this.style.background=var(--inp)">🎤</button>
+      <span style="font-size:13px;color:var(--th);">목소리로도 전하실 수 있어요</span>
+    </div>
+
+    <!-- H9 Error Recovery: 네트워크 실패 시 표시 (데모: 버튼으로 토글) -->
+    <div class="err-card" id="send-error" style="display:none;">
+      <div class="err-title">전달이 안 됐어요</div>
+      <div class="err-desc">어머니 카톡으로 전달이 안 됐어요. 잠깐 기다렸다가 다시 보내도 돼요.</div>
+      <button class="err-retry" onclick="retrySend()">다시 보내기</button>
+    </div>
+
+  </div></div>
+  <div class="btm">
+    <!-- H5 Constraint: 빈 텍스트 전송 차단 -->
+    <button class="btn by" id="send-thanks-btn" disabled onclick="sendThanks()">어머니께 전달하기</button>
+    <p class="hint" id="thanks-hint">한 자 이상 써주세요</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SCREEN 6 — 루프 완성
+════════════════════════════════════ -->
+<div class="screen" id="screen-6">
+  <div class="ab">
+    <div class="logo"><div class="logo-dot"></div>패밀리</div>
+    <div style="width:36px;"></div>
+  </div>
+  <div class="scr"><div class="body">
+
+    <div style="display:flex;flex-direction:column;align-items:center;padding:12px 0 8px;gap:8px;">
+      <svg class="check-svg" width="68" height="68" viewBox="0 0 68 68">
+        <circle cx="34" cy="34" r="31" fill="#1BC47D"/>
+        <path class="check-path" d="M16 34l13 13 23-23" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div style="font-size:20px;font-weight:700;color:var(--t1);text-align:center;letter-spacing:-0.3px;">어머니께 전달됐어요</div>
+      <div style="font-size:14px;color:var(--t2);text-align:center;line-height:1.6;">이번 달 어머니와 나눈<br>대화가 하나 더 늘었어요</div>
+    </div>
+
+    <div class="loop-card">
+      <div>
+        <div class="sec" style="margin-bottom:4px;">이번 달 대화</div>
+        <div style="font-size:32px;font-weight:700;color:var(--t1);letter-spacing:-1.2px;line-height:1;">9회</div>
+        <div style="font-size:12px;color:var(--th);margin-top:4px;">지난달 4회 → +5</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:28px;font-weight:800;color:var(--g);letter-spacing:-0.5px;">+1</div>
+        <div style="font-size:12px;font-weight:600;color:var(--g);">방금!</div>
+      </div>
+    </div>
+
+    <!-- H5 Pre-flight: 다음 활동 전 잔액 상태 미리 확인 -->
+    <div class="gr gr-ok">
+      <div class="gr-icon">✓</div>
+      <div class="gr-txt">용돈 잔액 충분해요 (10,000원). 다음 활동 바로 부탁드릴 수 있어요.</div>
+    </div>
+
+    <div style="text-align:center;font-size:14px;color:var(--th);">다음 활동도 미리 부탁드려 볼까요?</div>
+
+  </div></div>
+  <div class="btm">
+    <button class="btn by" onclick="goTo(1)">다음 활동 부탁하기</button>
+    <button class="blnk" onclick="goTo(0)">홈으로 돌아가기</button>
+  </div>
+  <div class="tbr">
+    <div class="ti" onclick="goTo(0)"><span style="font-size:22px;color:var(--th);">⌂</span><span class="tl">홈</span></div>
+    <div class="ti" onclick="goTo(1)"><span style="font-size:22px;color:var(--th);">◷</span><span class="tl">활동</span></div>
+    <div class="ti on"><span style="font-size:22px;">💬</span><span class="tl">대화</span></div>
+    <div class="ti"><span style="font-size:22px;color:var(--th);">○</span><span class="tl">더보기</span></div>
+  </div>
+</div>
+
+</div><!-- /inn -->
+</div><!-- /iphone -->
+</div><!-- /phone-wrap -->
+
+<script>
+/* ════ 상태 관리 ════ */
+let currentScreen = 0;
+let selectedMission = '';
+let selectedEmoji = '🚶';
+let selectedAmount = 50000;
+let undoTimer = null;
+let undoCount = 8;
+let undoCircleTotal = 87.96;
+
+/* ════ 화면 전환 ════ */
+function goTo(idx) {
+  const screens = document.querySelectorAll('.screen');
+  const chips = document.querySelectorAll('.si-chip');
+  screens[currentScreen].classList.remove('active');
+  screens[currentScreen].classList.add('exit');
+  setTimeout(() => screens[currentScreen].classList.remove('exit'), 300);
+  currentScreen = idx;
+  screens[idx].classList.add('active');
+  chips.forEach((c,i) => c.classList.toggle('active', i === idx));
+
+  // S3 진입 시 바텀시트 닫기 초기화
+  if (idx === 2) { closeSheet(); closeSending(); }
+  // S3 → S4 전환 시 Undo 토스트 시작
+  if (idx === 3) { startUndoTimer(); updateSheetContent(); }
+  // S5 진입 시 에러 카드 숨기기
+  if (idx === 5) { document.getElementById('send-error').style.display = 'none'; }
+  // S6 진입 시 체크 애니메이션 재실행
+  if (idx === 6) { restartCheckAnim(); }
+}
+
+/* ════ H5 미션 선택 (Constraint: 선택 없으면 disabled) ════ */
+function selectMission(el) {
+  document.querySelectorAll('#mission-list .mi').forEach(m => m.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedMission = el.dataset.mission;
+  selectedEmoji = el.dataset.emoji;
+  /* H5 Constraint 해제: 선택 완료 → CTA 활성화 */
+  const cta = document.getElementById('mission-cta');
+  const hint = document.getElementById('mission-hint');
+  cta.disabled = false;
+  hint.style.display = 'none';
+  /* H6 Recognition: 체크 표시 */
+  el.querySelector('.cc').innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1A1A1A" stroke-width="2.3"><path d="M2 6l3 3 5-5"/></svg>';
+  updateSheetContent();
+}
+
+/* ════ H5 금액 슬라이더 실시간 업데이트 ════ */
+function updateAmount(val) {
+  selectedAmount = parseInt(val);
+  const formatted = selectedAmount.toLocaleString('ko-KR');
+  document.getElementById('amt-display').textContent = formatted;
+  /* 슬라이더 채우기 색 업데이트 */
+  const pct = ((val - 1000) / (100000 - 1000)) * 100;
+  document.getElementById('amount-slider').style.background =
+    `linear-gradient(to right, var(--y) ${pct}%, var(--bdr) ${pct}%)`;
+  updateSheetContent();
+  /* 카톡 프리뷰 실시간 업데이트 */
+  const missionName = selectedMission || '동네 한 바퀴';
+  document.getElementById('talk-bubble-text').textContent =
+    `어머니, 오늘 ${missionName} 하시고 사진 한 장만 보내주세요 😊 작은 용돈도 준비했어요.`;
+}
+
+/* ════ 바텀시트 내용 동기화 ════ */
+function updateSheetContent() {
+  const mission = selectedMission || '동네 한 바퀴';
+  const emoji = selectedEmoji || '🚶';
+  const amt = selectedAmount.toLocaleString('ko-KR');
+  document.getElementById('sheet-mission').textContent = `${emoji} ${mission}`;
+  document.getElementById('sheet-amount').textContent = `${amt}원`;
+  document.getElementById('sheet-desc').innerHTML =
+    `전송하면 예치금에서 ${amt}원이 빠져나가요.<br>어머니가 활동하시면 자동으로 전달돼요.`;
+  document.getElementById('complete-mission').textContent = `${emoji} ${mission}`;
+  document.getElementById('complete-amount').textContent = `${amt}원`;
+}
+
+/* ════ H3+H5 바텀시트 ════ */
+function openSheet() {
+  updateSheetContent();
+  document.getElementById('confirm-sheet').classList.add('open');
+}
+function closeSheet() {
+  document.getElementById('confirm-sheet').classList.remove('open');
+}
+
+/* ════ H1+H5 전송 중 처리 ════ */
+function startSending() {
+  closeSheet();
+  /* H5 Constraint: 전송 중 버튼 즉시 disabled */
+  document.getElementById('sending-overlay').classList.add('open');
+  /* 데모: 2초 후 전송 완료 */
+  setTimeout(() => {
+    closeSending();
+    goTo(3);
+  }, 2000);
+}
+function closeSending() {
+  document.getElementById('sending-overlay').classList.remove('open');
+}
+
+/* ════ H3 Undo 토스트 타이머 (8초 Gmail 패턴) ════ */
+function startUndoTimer() {
+  const toast = document.getElementById('undo-toast');
+  const circle = document.getElementById('undo-timer-circle');
+  const countdown = document.getElementById('undo-countdown');
+  const subText = document.getElementById('undo-sub-text');
+  undoCount = 8;
+  toast.classList.add('show');
+  clearInterval(undoTimer);
+  undoTimer = setInterval(() => {
+    undoCount--;
+    countdown.textContent = undoCount;
+    subText.textContent = `${undoCount}초 안에 취소할 수 있어요`;
+    /* SVG 타이머 원 진행 */
+    const offset = undoCircleTotal * (undoCount / 8);
+    circle.setAttribute('stroke-dashoffset', undoCircleTotal - offset);
+    if (undoCount <= 0) {
+      clearInterval(undoTimer);
+      toast.classList.remove('show');
+    }
+  }, 1000);
+}
+
+function undoSend() {
+  clearInterval(undoTimer);
+  document.getElementById('undo-toast').classList.remove('show');
+  /* H3: 전송 취소 → S2로 복귀 (상태 유지) */
+  goTo(2);
+}
+
+/* ════ H5+H6 감사 메시지 글자수 ════ */
+function updateCharCount(el) {
+  const len = el.value.length;
+  const counter = document.getElementById('char-count');
+  const btn = document.getElementById('send-thanks-btn');
+  const hint = document.getElementById('thanks-hint');
+  counter.textContent = `${len} / 200자`;
+  /* H6 Recognition: 글자수에 따른 색상 변화 */
+  counter.className = 'char-count' + (len >= 200 ? ' full' : len >= 160 ? ' near' : '');
+  /* H5 Constraint: 빈 텍스트 전송 차단 */
+  btn.disabled = len === 0;
+  hint.style.display = len === 0 ? 'block' : 'none';
+}
+
+function setQuickMsg(msg) {
+  const ta = document.getElementById('thanks-textarea');
+  ta.value = msg;
+  updateCharCount(ta);
+}
+
+/* ════ H9 에러 복구 ════ */
+function sendThanks() {
+  /* 데모: 30% 확률로 에러 발생 (에러 복구 UI 체험용) */
+  if (Math.random() < 0.3) {
+    document.getElementById('send-error').style.display = 'block';
+    document.getElementById('send-thanks-btn').disabled = false;
+    return;
+  }
+  goTo(6);
+}
+
+function retrySend() {
+  document.getElementById('send-error').style.display = 'none';
+  document.getElementById('send-thanks-btn').disabled = true;
+  setTimeout(() => goTo(6), 800);
+}
+
+/* ════ H10 온보딩 툴팁 ════ */
+function showTooltip() {
+  document.getElementById('tooltip-overlay').classList.add('show');
+}
+function hideTooltip() {
+  document.getElementById('tooltip-overlay').classList.remove('show');
+}
+
+/* ════ 체크 애니메이션 재실행 ════ */
+function restartCheckAnim() {
+  const svg = document.querySelector('.check-svg');
+  const path = document.querySelector('.check-path');
+  svg.style.animation = 'none';
+  path.style.animation = 'none';
+  setTimeout(() => {
+    svg.style.animation = '';
+    path.style.animation = '';
+  }, 10);
+}
+
+/* ════ 초기화 ════ */
+updateSheetContent();
+</script>
+
+</body>
+</html>
